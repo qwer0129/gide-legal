@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="GiDe"><meta property="og:image" content="https://qwer0129.github.io/gide-legal/go-icon.png"><title>GiDe</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#17181c;--muted:#6b6f80;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--ink:#f2f2f5;--muted:#9a9ead;--on:#000}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","Microsoft YaHei",sans-serif}
+main{box-sizing:border-box;max-width:440px;min-height:100vh;min-height:100svh;margin:0 auto;padding:0 24px 32px;display:flex;flex-direction:column}
+img{width:88px;height:88px;border-radius:20px;margin-top:auto}
+h1{margin:20px 0 auto;font-size:26px;line-height:1.35;letter-spacing:-.02em}
+a{display:block;height:54px;border-radius:14px;background:var(--ink);color:var(--on);font-weight:700;line-height:54px;text-align:center;text-decoration:none}
+a+a{margin-top:8px;background:none;color:var(--muted);font-weight:600}
+[hidden]{display:none}
+</style></head><body><main>
+<img src="go-icon.png" alt="">
+<h1 id="t">GiDe</h1>
+<a id="open" hidden></a>
+<a id="get" href="https://play.google.com/store/apps/details?id=com.qwer0129.gide" hidden></a>
+</main><script>
+(function () {
+  var W = {
+    ko: { group: '그룹에서 같이 해요', user: '마을을 구경해요', none: '주소가 맞지 않아요', open: 'GiDe 열기', get: '앱 받기' },
+    en: { group: 'Join the group', user: 'Visit the village', none: 'This link does not work', open: 'Open GiDe', get: 'Get the app' },
+    ja: { group: 'グループで一緒にやろう', user: '町を見に行こう', none: 'リンクが正しくありません', open: 'GiDeを開く', get: 'アプリを入手' },
+    zh: { group: '一起加入群组', user: '去小镇看看', none: '链接无效', open: '打开 GiDe', get: '获取应用' }
+  };
+  var lang = (navigator.language || 'ko').slice(0, 2), w = W[lang] || W.en, $ = function (i) { return document.getElementById(i); };
+  if (W[lang]) document.documentElement.lang = lang;
+  var STORE = $('get').href, UA = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  function show() {
+    var m = /^#(group|user)=([0-9a-f-]{36})$/i.exec(location.hash), kind = m && m[1].toLowerCase();
+    $('t').textContent = m ? w[kind] : w.none;
+    $('open').hidden = !m; $('open').textContent = w.open;
+    $('get').hidden = ios; $('get').textContent = w.get; // 아이폰 앱은 아직 없어요
+    if (!m) return;
+    // 안드로이드는 앱이 없으면 바로 스토어로 가요
+    $('open').href = /Android/.test(UA)
+      ? 'intent://' + kind + '/' + m[2] + '#Intent;scheme=gide;package=com.qwer0129.gide;S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end'
+      : 'gide://' + kind + '/' + m[2];
+  }
+  addEventListener('hashchange', show); show();
+})();
+</script></body></html>
