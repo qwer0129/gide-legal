@@ -9,11 +9,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,
 main{box-sizing:border-box;max-width:440px;min-height:100vh;min-height:100svh;margin:0 auto;padding:0 24px 32px;display:flex;flex-direction:column}
 img{width:88px;height:88px;border-radius:20px;margin-top:auto}
 h1{margin:20px 0 auto;font-size:26px;line-height:1.35;letter-spacing:-.02em}
+#sub{margin:20px 0 0;color:var(--muted)}
+/* 건물주가 켠 그룹은 아이콘 자리에 오늘 불 켜진 건물이 서요 */
+.up #pic{width:auto;height:auto;max-width:100%;max-height:min(46vh,380px);border-radius:0;align-self:center}
+.up h1{margin:0 0 auto;overflow-wrap:anywhere;word-break:keep-all;text-wrap:balance}
 a{display:block;height:54px;border-radius:14px;background:var(--ink);color:var(--on);font-weight:700;line-height:54px;text-align:center;text-decoration:none}
 a+a{margin-top:8px;background:none;color:var(--muted);font-weight:600}
 [hidden]{display:none}
 </style></head><body><main>
-<img src="go-icon.png" alt="">
+<img id="pic" src="go-icon.png" alt="">
+<p id="sub" hidden></p>
 <h1 id="t">GiDe</h1>
 <a id="open" hidden></a>
 <a id="get" href="https://play.google.com/store/apps/details?id=com.qwer0129.gide" hidden></a>
@@ -28,12 +33,25 @@ a+a{margin-top:8px;background:none;color:var(--muted);font-weight:600}
   var lang = (navigator.language || 'ko').slice(0, 2), w = W[lang] || W.en, $ = function (i) { return document.getElementById(i); };
   if (W[lang]) document.documentElement.lang = lang;
   var STORE = $('get').href, UA = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  var CARD = 'https://cgtxlsfagmqqljhzlgob.supabase.co/functions/v1/bulbs/card', turn = 0;
+  // 건물을 못 받으면 (꺼 둔 그룹, 느린 인터넷) 아이콘과 인사만 있는 그대로예요
+  function build(id, now) {
+    var dark = matchMedia('(prefers-color-scheme:dark)').matches ? 1 : 0;
+    fetch(CARD + '?g=' + id + '&dark=' + dark).then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      if (!g || now !== turn) return;
+      $('pic').onload = function () { document.body.className = 'up'; $('t').textContent = g.title; $('sub').textContent = w.group; $('sub').hidden = false; };
+      $('pic').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(g.svg);
+    }).catch(function () {});
+  }
   function show() {
+    var now = ++turn;
+    document.body.className = ''; $('sub').hidden = true; $('pic').onload = null; $('pic').src = 'go-icon.png';
     var m = /^#(group|user)=([0-9a-f-]{36})$/i.exec(location.hash), kind = m && m[1].toLowerCase();
     $('t').textContent = m ? w[kind] : w.none;
     $('open').hidden = !m; $('open').textContent = w.open;
     $('get').hidden = ios; $('get').textContent = w.get; // 아이폰 앱은 아직 없어요
     if (!m) return;
+    if (kind === 'group') build(m[2], now);
     // 안드로이드는 앱이 없으면 바로 스토어로 가요
     $('open').href = /Android/.test(UA)
       ? 'intent://' + kind + '/' + m[2] + '#Intent;scheme=gide;package=com.qwer0129.gide;S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end'
