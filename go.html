@@ -49,12 +49,13 @@ a+a{margin-top:8px;background:none;color:var(--muted);font-weight:600}
     var m = /^#(group|user)=([0-9a-f-]{36})$/i.exec(location.hash), kind = m && m[1].toLowerCase();
     $('t').textContent = m ? w[kind] : w.none;
     $('open').hidden = !m; $('open').textContent = w.open;
+    $('get').href = STORE + (m ? '&referrer=' + encodeURIComponent(kind + '=' + m[2]) : ''); // 설치하고 처음 켰을 때 그 그룹이 열리게
     $('get').hidden = ios; $('get').textContent = w.get; // 아이폰 앱은 아직 없어요
     if (!m) return;
     if (kind === 'group') build(m[2], now);
     // 안드로이드는 앱이 없으면 바로 스토어로 가요
     $('open').href = /Android/.test(UA)
-      ? 'intent://' + kind + '/' + m[2] + '#Intent;scheme=gide;package=com.qwer0129.gide;S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end'
+      ? 'intent://' + kind + '/' + m[2] + '#Intent;scheme=gide;package=com.qwer0129.gide;S.browser_fallback_url=' + encodeURIComponent(STORE + '&referrer=' + encodeURIComponent(kind + '=' + m[2])) + ';end'
       : 'gide://' + kind + '/' + m[2];
   }
   addEventListener('hashchange', show); show();
